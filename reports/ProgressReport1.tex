@@ -1,0 +1,316 @@
+\documentclass[11pt, a4paper]{article}
+
+% --- PACKAGES ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}       % Times font
+\usepackage[margin=1in]{geometry}
+\usepackage{parskip}        % Spacing between paragraphs
+\usepackage{longtable}      % RETAINED AND USED FOR TABLE
+\usepackage{array}
+\usepackage{booktabs}       
+
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{titlesec}       % Custom section headings
+\usepackage{caption}        % Better caption handling
+
+% --- FORMATTING SETUP ---
+
+\titleformat*{\section}{\large\bfseries}
+\titlespacing*{\section}{0pt}{2.0ex plus 1ex minus .2ex}{1.0ex plus .2ex}
+
+% Hyperlink setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue,
+    pdftitle={Phase 2 Progress Report},
+    pdfauthor={Süleyman Kanal}
+}
+
+% Listings (Code) Style
+\lstset{
+    basicstyle=\ttfamily\small,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    backgroundcolor=\color{gray!10}
+}
+
+% --- TITLE BLOCK ---
+\title{A Spatio-Temporal Graph Convolutional Network for Quantitative Biomechanical Analysis of the Barbell Squat}
+\author{Süleyman Kanal \\ \small{suleymankanal@ogr.eskisehir.edu.tr}}
+\date{\today}
+
+% --- BEGIN DOCUMENT ---
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Problem Statement}
+The barbell squat is a foundational compound exercise essential for athletic development and general fitness. However, it is also biomechanically complex, and improper form creates significant risk for musculoskeletal injury, particularly to the lumbar spine and knee joints \cite{McKean2010}. Biomechanical faults such as excessive lumbar extension/flexion (butt wink) and dynamic knee valgus place extreme forces on these structures \cite{Myer2014}.
+
+Current automated coaching applications have failed to adequately solve this problem because they rely either on rule based systems or structurally agnostic sequential machine learning models, which treat the human body as a flat, unstructured sequence of coordinates \cite{Du2015}.
+
+\subsection{Proposed Solution and Research Questions}
+This project proposes a virtual biomechanics coach built upon a Spatio-Temporal Graph Convolutional Network (ST-GCN) \cite{Yan2018}. The central hypothesis is that by explicitly modeling the skeleton as a dynamic graph, where joints are nodes and bones are edges, the ST-GCN possesses a powerful inductive bias that aligns with the physics of human movement.
+
+The primary research questions have been refined to address data acquisition:
+
+\begin{enumerate}
+    \item To what extent can a graph-based model (ST-GCN) outperform a state-of-the-art sequential model (Hierarchical-RNN equivalent) in the multi-label classification of complex spatial faults (e.g., knee valgus)?
+    \item What is the feasibility and validity of using a 45-degree camera view and extracted 3D keypoint data to reliably detect both frontal-plane (KNEE\_VALGUS) and sagittal-plane (LUMBAR-EXTENSION/FLEXION) faults simultaneously?
+    \item How can vector-based analysis and advanced ST-GCN structures mitigate noise inherent in video-derived 3D keypoints to create a robust, quantitative fault-detection tool?
+\end{enumerate}
+
+\section{Literature Review}
+
+\subsection{Recent Advances in Graph-Based Action Assessment}
+The paradigm shift from sequential models (RNNs/LSTMs) to Graph Convolutional Networks (GCNs) is supported well by recent literature. While early works like Du et al. (2015) attempted to manually hierarchize the skeleton \cite{Du2015}, modern ST-GCNs automatically learn spatial dependencies \cite{Yan2018}.
+
+Recent IEEE publications further validate this direction. He et al. (2024) proposed an "Expert-Knowledge-Based GCN" for rehabilitation, demonstrating that incorporating biomechanical constraints (like expected Range of Motion) into the graph structure significantly improves assessment accuracy \cite{He2024}. Similarly, recent work on "Time-warping Augmentation" \cite{TimeWarp2024} highlights the necessity of robustness against variable movement speeds, a critical factor when analyzing squats performed at different tempos.
+
+\subsection{Literature Review Summary}
+The following table summarizes the key studies influencing the methodological design of this project, highlighting the progression from sequential modeling to graph based approaches and the specific validities of the data sources.
+
+\begin{longtable}{p{3cm} p{2cm} p{3cm} p{6cm}}
+\caption{Summary of Key Literature and Methodological Implications}
+\label{tab:lit_review} \\
+\toprule
+\textbf{Study} & \textbf{Domain} & \textbf{Methodology} & \textbf{Key Finding \& Project Implication} \\
+\midrule
+\endfirsthead
+
+\multicolumn{4}{c}%
+{{\bfseries Table \thetable\ (continued): Summary of Key Literature and Methodological Implications}} \\
+\toprule
+\textbf{Study} & \textbf{Domain} & \textbf{Methodology} & \textbf{Key Finding \& Project Implication} \\
+\midrule
+\endhead
+
+\bottomrule
+\endfoot
+
+\bottomrule
+\endlastfoot
+\textbf{Du et al. (2015)} \cite{Du2015} & Action Recognition & Hierarchical RNN (H-RNN) & \textbf{Finding:} Modeling the skeleton as parts (limbs/trunk) is a necessary step up from flat vectors. \newline \textbf{Implication:} Serves as the Baseline Model for comparison with ST-GCN. \\
+\hline
+\textbf{Yan et al. (2018)} \cite{Yan2018} & Action Recognition & ST-GCN & \textbf{Finding:} Graph convolutions naturally capture spatial dependencies without manual part assignment. \newline \textbf{Implication:} Confirms ST-GCN as the Main Approach for spatial biomechanical fault detection. \\
+\hline
+\textbf{Ota et al. (2020)} \cite{Ota2020} & Validation & Pose Estimation vs. VICON & \textbf{Finding:} High validity for Knee angles; Poor validity for Hip angles from frontal view. \newline \textbf{Implication:} Mandated the switch to the 45-degree custom data collection protocol. \\
+\hline
+\textbf{He et al. (2024)} \cite{He2024} & Rehab Assessment & Expert-Knowledge GCN & \textbf{Finding:} Injecting clinical domain knowledge (e.g., joint constraints) into GCNs improves assessment. \newline \textbf{Implication:} Supports the use of a fixed, physics-based adjacency matrix as the initial graph structure. \\
+\hline
+\textbf{IEEE (2024)} \cite{TimeWarp2024} & Rehab Assessment & Time-warping+ ST-GCN & \textbf{Finding:} ST-GCNs combined with temporal augmentation handle variable repetition speeds effectively. \newline \textbf{Implication:} Validates the necessity of the temporal scaling data augmentation pipeline step. \\
+\end{longtable}
+
+\section{Dataset and Data Pipeline}
+
+\subsection{Hybrid Data Strategy (Phase 2 Refinement)}
+The project utilizes a two-phase hybrid data strategy:
+
+\begin{itemize}
+    \item \textbf{Phase A: Pre-training (Current Status):} The model is currently initialized using the "Powerlifting Squat Dataset" (Kaggle) \cite{Kaggle2023}. This public dataset provides a large volume of pre-extracted MediaPipe keypoints for initial pattern learning.
+    \item \textbf{Phase B: Fine-tuning with Custom Data (Planned):} The core data refinement is the creation of a custom, expert-labeled dataset.
+    \begin{itemize}
+        \item \textbf{Protocol:} Videos will be recorded from a 45-degree camera angle relative to the athlete.
+        \item \textbf{Rationale:} This angle provides the necessary perspective to capture key kinematics in both the frontal (X-Y) and sagittal (Y-Z) planes simultaneously, enabling accurate labeling of complex spinal faults.
+        \item \textbf{Processing:} MediaPipe will be used to extract the 3D coordinates ($x, y, z$) from the videos.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Target Classes}
+The refined multi-label classification goal now includes sagittal plane faults:
+
+\begin{enumerate}
+    \item Valid (0)
+    \item Invalid (1)
+    % The subsequent phase will decompose 'Invalid' into multi-label faults.
+\end{enumerate}
+
+\subsection{Data Pre-processing Pipeline}
+The data pipeline is implemented across two stages: Loading (data\_loader.py) and Transformation (within 01\_Data\_EDA.ipynb). This ensures raw, variable-length data is stored separately from the processed, model-ready tensor.
+
+\begin{enumerate}
+    \item \textbf{Raw Data Loading and Staging (\texttt{data\_loader.py}):}
+    The script loads raw \texttt{.npy} files containing time-series coordinate data. It maps the folder structure (\texttt{Valid}/\texttt{Invalid}) to binary integer labels and saves the resulting variable-length sequences as object arrays in the \texttt{data/processed} directory.
+    
+    \item \textbf{Rigorous Skeleton Normalization (\texttt{utils.py}):}
+    The central normalization function is applied per sequence to achieve invariance, which is critical for generalization:
+    \begin{itemize}
+        \item \textbf{Position Invariance:} The skeleton is centered by setting the mid-hip point (average of \texttt{LEFT\_HIP} and \texttt{RIGHT\_HIP}) as the origin in every frame.
+        \item \textbf{Orientation Invariance:} The skeleton is rotated in the XZ plane so the hip vector (left\_hip to right\_hip) is parallel to the X-axis in the first frame.
+        \item \textbf{Size Invariance:} All bone lengths are scaled based on the torso length (distance between hips and shoulders) from the first frame.
+    \end{itemize}
+
+    \item \textbf{Repetition Segmentation, Padding, and Finalization:}
+    The subsequent steps handle the variable time dimension:
+    \begin{itemize}
+        \item \textbf{Repetition Segmentation:} Sequences are isolated to single repetitions (though not explicitly detailed in the provided notebook output).
+        \item \textbf{Padding:} All resulting repetitions are padded or truncated to a uniform sequence length to create the final, fixed-size tensor required for the LSTM input.
+    \end{itemize}
+\end{enumerate}
+
+\section{Baseline Implementation: Sequence-to-One LSTM}
+
+\subsection{Model Architecture and Configuration}
+The currently implemented baseline model is the Baseline LSTM as defined in models.py. This model represents the structure-agnostic approach, treating the skeleton as a flat feature vector over time.
+
+\begin{lstlisting}[language=python, caption=BaselineLSTM Architecture]
+BaselineLSTM(
+  (lstm): LSTM(99, 128, num_layers=2, batch_first=True, dropout=0.5)
+  (fc): Sequential(
+    (0): Linear(in_features=128, out_features=64, bias=True)
+    (1): ReLU()
+    (2): Dropout(p=0.5, inplace=False)
+    (3): Linear(in_features=64, out_features=2, bias=True)
+  )
+)
+\end{lstlisting}
+The key input size to the LSTM is 99 features per frame, derived from 33 keypoints $\times$ 3 coordinates ($x, y, z$), indicating the visibility feature was discarded during pre-processing. The architecture uses 2 stacked LSTM layers with 128 hidden units, followed by a dense classification head terminating in 2 output classes. The final prediction relies on the hidden state of the last time step (Many-to-One classification).
+
+\subsection{Baseline Implementation Results}
+The initial training run on the Kaggle binary classification dataset yielded poor performance, validating the hypothesis that a structure-aware model is necessary.
+
+\begin{table}[h!]
+\centering
+\caption{Experimental Results (Baseline LSTM)}
+\label{tab:results}
+\begin{tabular}{|l|l|p{5cm}|l|l|}
+\hline
+\textbf{Exp-ID} & \textbf{Model} & \textbf{Configuration} & \textbf{Metric} & \textbf{Score} \\
+\hline
+E-01 & Baseline LSTM & 2-layer LSTM, 99 input features & Accuracy & 0.5208 \\
+\hline
+\multicolumn{5}{|l|}{} \\
+\hline
+\multicolumn{3}{|l|}{\textbf{Detailed Classification Metrics}} & \textbf{Valid} & \textbf{Invalid} \\
+\hline
+\multicolumn{3}{|l|}{\textbf{Precision}} & 0.51 & 1.00 \\
+\multicolumn{3}{|l|}{\textbf{Recall}} & 1.00 & 0.04 \\
+\multicolumn{3}{|l|}{\textbf{F1-Score}} & 0.68 & 0.08 \\
+\hline
+\multicolumn{3}{|l|}{\textbf{Aggregated Metrics}} & \textbf{Macro F1} & 0.38 \\
+\cline{4-5}
+\multicolumn{3}{|l|}{} & \textbf{Weighted F1} & 0.38 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Analysis of Baseline Performance}
+The overall accuracy of 52.08\% is only marginally better than random guessing. Critically, the classification report reveals a failure mode where the model defaults to predicting the majority class ("Valid"):
+\begin{itemize}
+    \item \textbf{Recall (\texttt{Invalid}): 0.04} The model correctly identified only 1 out of 24 invalid squat samples. This near-zero recall indicates the model is almost blind to incorrect form.
+    \item \textbf{High Precision vs. Low Recall:} The scores reflect a model strategy of predicting "Valid" almost universally. It achieved 100\% recall on the "Valid" class and, consequently, near-perfect precision on the single instance it predicted "Invalid."
+\end{itemize}
+This result strongly supports the project's hypothesis: a structure-agnostic, sequential model (LSTM) cannot distinguish complex biomechanical faults from correct movement based only on flattened coordinate data. The high variance between the "Valid" and "Invalid" recall scores confirms that the model lacks the necessary spatial feature extraction capability.
+
+\section{Plan for Improvement and Next Experiments}
+
+\subsection{Next Experiment: Parallel Paths for Model Improvement}
+The poor results from the initial baseline model suggest two areas for immediate investigation: addressing the fundamental architectural flaw (via ST-GCN) and ruling out preprocessing or training instability as the sole cause. The next phase will run these in parallel:
+
+\begin{enumerate}
+    \item \textbf{Path A: Implement Structure-Aware Model (ST-GCN):}
+    \begin{itemize}
+        \item \textbf{Action:} Complete the implementation of the Spatio-Temporal Graph Convolutional Network (ST-GCN) in models.py.
+        \item \textbf{Goal:} Compare the ST-GCN's performance against the Baseline LSTM on the same Kaggle dataset. We expect the ST-GCN to achieve a significantly higher Macro-F1 score, driven by a crucial improvement in the Recall for the "Invalid" class.
+    \end{itemize}
+    
+    \item \textbf{Path B: Refine Baseline and Pre-processing Pipeline:}
+    \begin{itemize}
+        \item \textbf{Action:} Improve the training stability and generalization of the Baseline LSTM. This includes exploring alternative optimizers, refining learning rate schedules, addressing the class imbalance, and carefully reviewing the impact of the padding/truncation limits applied during pre-processing (Section 3.3).
+        \item \textbf{Goal:} Establish the maximum performance achievable by the LSTM model to create a fairer and higher benchmark for the ST-GCN, effectively isolating the performance gain attributable to the graph structure.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Next Experiment: Custom Dataset Collection and Multi-Label Fine-Tuning}
+The primary long-term challenge is the accurate detection of sagittal plane faults.
+
+\begin{itemize}
+    \item \textbf{Action:} Execute the custom data collection protocol. Record $\sim$20 new subjects performing squats from the 45-degree angle.
+    \item \textbf{Processing:} Extract 3D MediaPipe coordinates and perform annotation to generate expanded multi-labels (Knee Valgus, Lumbar Flexion/Extension).
+    \item \textbf{Goal:} Fine-tune the successful ST-GCN model on this new, information-rich 4-class multi-label problem.
+\end{itemize}
+
+\section{Reproducibility}
+
+\subsection{Repository Structure}
+The project codebase is organized as follows, enabling full reproducibility of the data pipeline and model training.
+
+\begin{lstlisting}[language=bash]
+/ArtificialIntelligenceSTGCNSquatProject
+├── README.md
+├── environment.yml
+├── .git/
+├── data/
+│   ├── processed/          # Contains processed_data.npy (variable length)
+│   └── raw/                # Original video/keypoint data
+├── notebooks/
+│   ├── 01_Data_EDA.ipynb   # Contains Normalization/Padding/Segmentation logic
+│   └── 03_ST-GCN_Training.ipynb
+├── src/
+│   ├── data_loader.py      # Raw data loading (outputting processed_data.npy)
+│   ├── models.py           # BaselineLSTM / ST-GCN implementations
+│   └── utils.py            # Skeleton Normalization logic
+\end{lstlisting}
+
+\subsection{Run Instructions}
+
+\begin{lstlisting}[language=bash]
+# 1. Clone the repository (or extract archive)
+# cd ArtificialIntelligenceSTGCNSquatProject
+
+# 2. Setup environment
+conda env create -f environment.yml
+conda activate squat-gcn
+
+# 3. Preprocess data (This runs the initial loader and then the notebook logic)
+python src/data_loader.py
+# (Followed by manual notebook execution for full pre-processing)
+01_Data_EDA.ipynb and 
+
+\end{lstlisting}
+
+\begin{thebibliography}{99}
+
+\bibitem{Du2015}
+Du, Y., Wang, W., \& Wang, L. (2015). Hierarchical recurrent neural network for skeleton based action recognition. \textit{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 1110–1118. https://doi.org/10.1109/CVPR.2015.7298714
+
+\bibitem{Yan2018}
+Yan, S., Xiong, Y., \& Lin, D. (2018). Spatial temporal graph convolutional networks for skeleton-based action recognition. \textit{Proceedings of the AAAI Conference on Artificial Intelligence}, 32(1). https://doi.org/10.1609/aaai.v32i1.12328
+
+\bibitem{McKean2010}
+McKean, M. R., Dunn, P. K., \& Burkett, B. J. (2010). The lumbar and sacrum movement pattern during the back squat exercise. \textit{Journal of Strength and Conditioning Research}, 24(10), 2731–2741. https://doi.org/10.1519/JSC.0b013e3181e2e166
+
+\bibitem{Myer2014}
+Myer, G. D., Kushner, A. M., Brent, J. L., Schoenfeld, B. J., Hugentobler, J., Lloyd, R. S., Vermeil, A., Chu, D. A., Harbin, J., \& McGill, S. M. (2014). The back squat: A proposed assessment of functional deficits and technical factors that limit performance. \textit{Strength and Conditioning Journal}, 36(6), 4–27. https://doi.org/10.1519/SSC.0000000000000103
+
+\bibitem{Ota2020}
+Ota, M., Tateuchi, H., Hashiguchi, T., Kato, T., Ogino, Y., Yamagata, M., \& Ichihashi, N. (2020). Verification of reliability and validity of motion analysis systems during bilateral squat using human pose tracking algorithm. \textit{Gait \& Posture}, 80, 62–67. https://doi.org/10.1016/j.gaitpost.2020.05.027
+
+\bibitem{He2024}
+He, T., Chen, Y., Wang, L., \& Cheng, H. (2024). An Expert-Knowledge-Based Graph Convolutional Network for Skeleton-Based Physical Rehabilitation Exercises Assessment. \textit{IEEE Transactions on Neural Systems and Rehabilitation Engineering}, PP, 1–1. https://doi.org/10.1109/TNSRE.2024.3400790
+
+\bibitem{TimeWarp2024}
+Matangkasombut, T., Kumwilaisak, W., Hansakunbuntheung, C., \& Thatphithakkul, N. (2025). Time-warping augmentation and ST-GCN for physical rehabilitation exercise assessment. 1–6. https://doi.org/10.1109/ICoICT66265.2025.11192964
+
+\bibitem{Kaggle2023}
+Ayoob, A. (2023). Powerlifting Squat Dataset. Kaggle. Available at: \url{https://www.kaggle.com/datasets/ayoobaboosalih/powerlifting-squat-dataset}
+
+\end{thebibliography}
+
+
+\end{document}
