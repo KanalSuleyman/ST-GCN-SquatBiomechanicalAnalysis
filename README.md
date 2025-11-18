@@ -74,8 +74,7 @@ squat-gcn-project
 ---
 
 ## 5. Installation
-git clone https://github.com/kanalSuleyman/squat-gcn-project.git
-cd squat-gcn-project
+git clone https://github.com/KanalSuleyman/ST-GCN-SquatBiomechanicalAnalysis.git
 
 conda env create -f environment.yml
 conda activate squat-gcn
@@ -94,13 +93,6 @@ Padding sequences to uniform length
 
 Exporting processed tensors to data/processed/
 
-###6.2 Model Training
-
-#### Train LSTM baseline
-python src/train.py --model=lstm --config=configs/lstm_config.json
-
-#### Train ST-GCN
-python src/train.py --model=stgcn --config=configs/stgcn_config.json
 ### 6.3 Notebooks
 The directory /notebooks contains:
 
@@ -108,7 +100,7 @@ Exploratory data analysis
 
 Normalization and preprocessing steps
 
-LSTM and ST-GCN training demonstrations
+LSTM and training demonstrations
 
 ## 7. Architecture Diagrams
 ### 7.1 ST-GCN Block Diagram
@@ -159,12 +151,5 @@ Uses frontal-plane alignment between hip, knee, and ankle.
 Lumbar Flexion ("Butt Wink"):
 Investigation of MediaPipe depth (z-coordinate) stability for estimating pelvic tilt, despite single-view limitations.
 
-## 9. License
-This project is distributed under the MIT License.
-
 ## 10. Acknowledgments
-Authors of the ST-GCN architecture
-
-MediaPipe for 3D keypoint extraction
-
 Powerlifting Squat Dataset contributors
